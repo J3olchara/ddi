@@ -43,39 +43,24 @@ go run github.com/J3olchara/ddi@latest -root . -out ./internal/di -pkg di
 
 ## Пример
 
-В пакете `app` объявите конструкторы хранилища и приложения.
+[Пример `hello`](examples/hello) показывает, как выбрать один из двух
+конструкторов `Greeter` по имени. В [корневом конструкторе](examples/hello/internal/app/app.go)
+аннотация `//di:by_name(friendly)` выбирает `NewFriendlyGreeter`. Вызов
+`di.Initialize(os.Stdout)` передаёт `io.Writer` извне.
 
-```go
-package app
+Из корня репозитория запустите генерацию и приложение.
 
-type Store struct {
-	DSN string
-}
-
-type App struct {
-	Store *Store
-}
-
-//di:new
-//di:name(store)
-func NewStore(dsn string) *Store {
-	return &Store{DSN: dsn}
-}
-
-//di:main
-//di:name(app)
-func NewApp(
-	//di:by_name(store)
-	store *Store,
-) *App {
-	return &App{Store: store}
-}
+```bash
+go generate ./examples/hello
+go run ./examples/hello
+# Hello, Go!
 ```
 
-После запуска генератора вызовите `di.Initialize(dsn)`. Генератор свяжет `NewStore`
-с `NewApp`, а строку `dsn` примет как входной аргумент.
+Замените `friendly` на `formal` в `//di:by_name` и повторите команды, чтобы
+получить `Good day, Go!`.
 
-Для запуска через `go generate ./...` добавьте директиву в Go-файл в корне модуля.
+В другом проекте добавьте директиву в Go-файл в корне модуля, чтобы собирать
+контейнер через `go generate ./...`.
 
 ```go
 //go:generate go run github.com/J3olchara/ddi@latest -root . -out ./internal/di -pkg di
